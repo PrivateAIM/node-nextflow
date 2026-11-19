@@ -72,6 +72,11 @@ class ConcludeNextflowRun(BaseModel):
     storage_location: str = 'storage_location'
 
 
+class DeleteNextflowRun(BaseModel):
+    analysis_id: str = 'analysis_id'
+    salvaged_paths: list[str] = []
+
+
 def result_payload(run_id: str, run_status: str, storage_location: str, manifest: list[dict]) -> dict:
     """Body of the callback that tells the analysis its run has concluded."""
     return {"run_id": run_id, "run_status": run_status, "storage_location": storage_location,
@@ -92,23 +97,29 @@ class NextflowRunEntity:
                  keycloak_token: str,
                  pipeline_name: Optional[str] = None,
                  run_args: Optional[list[str]] = None,
-                 run_id: Optional[str] = None,
                  time_created: Optional[float] = None,
                  forward_spec: Optional[dict] = None) -> None:
         self.analysis_id = analysis_id
         self.keycloak_token = keycloak_token
         self.pipeline_name = pipeline_name
         self.run_args = run_args
-        self.run_id = run_id or f"nf-run-{uuid.uuid4()}"
+        self.run_id = f"nf-run-{self.analysis_id}"
         self.time_created = time_created or time.time()
         self.forward_spec = forward_spec
 
     @classmethod
-    def from_database(cls, run_id: str, database: Database) -> 'NextflowRunEntity':
+    def from_database_with_run_id(cls, run_id: str, database: Database) -> 'NextflowRunEntity':
         nf_run = database.get_nf_run_by_run_id(run_id)
         return cls(analysis_id=nf_run.analysis_id,
                    keycloak_token=nf_run.keycloak_token,
-                   run_id=nf_run.run_id,
+                   time_created=nf_run.time_created,
+                   forward_spec=nf_run.forward_spec)
+
+    @classmethod
+    def from_database_with_analysis_id(cls, run_id: str, database: Database) -> 'NextflowRunEntity':
+        nf_run = database.get_nf_run_by_analysis_id(run_id)
+        return cls(analysis_id=nf_run.analysis_id,
+                   keycloak_token=nf_run.keycloak_token,
                    time_created=nf_run.time_created,
                    forward_spec=nf_run.forward_spec)
 
@@ -181,7 +192,7 @@ class NextflowRunEntity:
             args += [f"--{inp.param_name}", url]
         return args
 
-    def stop(self) -> None:
+    def delete(self) -> None:
         delete_job(self.run_id, get_current_namespace())
 
     # ---- conclude: results, forwarding, callback ---------------------------------------------------

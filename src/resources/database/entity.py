@@ -38,13 +38,25 @@ class Database:
             session.refresh(nf_run)
         return nf_run
 
-    def get_nf_run_by_run_id(self, run_id: str) -> NextflowRunDB | None:
+    def get_nf_run_by_run_id(self, run_id: str) -> Optional[NextflowRunDB]:
         with self.SessionLocal() as session:
-            return session.query(NextflowRunDB).filter_by(run_id=run_id).first()
+            return (
+                session
+                .query(NextflowRunDB)
+                .filter_by(run_id=run_id)
+                .order_by(NextflowRunDB.time_created.desc())
+                .first()
+            )
 
-    def get_nf_runs_by_analysis_id(self, analysis_id: str) -> list[NextflowRunDB]:
+    def get_nf_run_by_analysis_id(self, analysis_id: str) -> Optional[NextflowRunDB]:
         with self.SessionLocal() as session:
-            return session.query(NextflowRunDB).filter_by(analysis_id=analysis_id).all()
+            return (
+                session
+                .query(NextflowRunDB)
+                .filter_by(analysis_id=analysis_id)
+                .order_by(NextflowRunDB.time_created.desc())
+                .first()
+            )
 
     def get_nf_runs_with_forward_status(self, status: str) -> list[NextflowRunDB]:
         with self.SessionLocal() as session:
