@@ -52,6 +52,7 @@ spec:
     metadata:
       labels:
         app: nextflow-launcher
+        component: flame-nextflow-launcher
     spec:
       serviceAccountName: nf-api-sa
       containers:
