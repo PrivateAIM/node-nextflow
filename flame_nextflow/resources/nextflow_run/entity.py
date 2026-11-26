@@ -7,14 +7,14 @@ from fastapi import HTTPException
 from kubernetes.client import ApiException
 from pydantic import BaseModel, field_validator
 
-from src import config
-from src.k8s.kubernetes import create_nextflow_run
-from src.k8s.utils import delete_job, get_current_namespace
-from src.resources.clients.analysis_client import AnalysisClient
-from src.resources.database.entity import Database
-from src.storage import forward as fwd
-from src.storage.internal_minio import InternalMinioClient
-from src.storage.kong_inputs import build_object_url, fetch_object, rewrite_samplesheet
+from flame_nextflow import config
+from flame_nextflow.k8s.kubernetes import create_nextflow_run
+from flame_nextflow.k8s.utils import delete_job, get_current_namespace
+from flame_nextflow.resources.clients.analysis_client import AnalysisClient
+from flame_nextflow.resources.database.entity import Database
+from flame_nextflow.storage import forward as fwd
+from flame_nextflow.storage.internal_minio import InternalMinioClient
+from flame_nextflow.storage.kong_inputs import build_object_url, fetch_object, rewrite_samplesheet
 
 RESULTS_DIR = "results/"  # below the run's prefix; manifest keys and forward keys are relative to it
 

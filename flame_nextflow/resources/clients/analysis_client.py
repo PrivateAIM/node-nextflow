@@ -1,6 +1,6 @@
 from httpx import Client
 
-from src.k8s.utils import find_service_names, get_current_namespace
+from flame_nextflow.k8s.utils import find_service_names, get_current_namespace
 
 
 class AnalysisClient:

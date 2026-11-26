@@ -1,9 +1,9 @@
 from dotenv import find_dotenv, load_dotenv
 
-from src.api.api import FlameNextflowAPI
-from src.k8s.utils import load_cluster_config
-from src.resources.database.entity import Database
-from src.resources.nextflow_run.entity import resume_interrupted_forwards
+from flame_nextflow.api.api import FlameNextflowAPI
+from flame_nextflow.k8s.utils import load_cluster_config
+from flame_nextflow.resources.database.entity import Database
+from flame_nextflow.resources.nextflow_run.entity import resume_interrupted_forwards
 
 
 def main() -> None:

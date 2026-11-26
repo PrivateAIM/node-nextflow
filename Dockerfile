@@ -17,7 +17,7 @@ RUN touch README.md
 
 RUN poetry install --without dev --no-root && rm -rf $POETRY_CACHE_DIR
 
-COPY src ./src
+COPY flame_nextflow ./flame_nextflow
 #COPY .env ./
 
 # Make port 8080 available to the world outside this container
@@ -28,4 +28,4 @@ EXPOSE 8000
 RUN chown -R nextflow:nextflow /app
 USER 10000:10000
 
-ENTRYPOINT ["poetry", "run", "python", "-m", "src.main"]
+ENTRYPOINT ["poetry", "run", "python", "-m", "flame_nextflow.main"]

@@ -1,7 +1,7 @@
 from boto3 import client as boto3_client
 from botocore.config import Config
 
-from src import config
+from flame_nextflow import config
 
 
 class InternalMinioClient:

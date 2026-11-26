@@ -1,6 +1,6 @@
 import os
 
-from src.k8s.utils import find_service_names, get_current_namespace
+from flame_nextflow.k8s.utils import find_service_names, get_current_namespace
 
 
 def _require(name: str) -> str:

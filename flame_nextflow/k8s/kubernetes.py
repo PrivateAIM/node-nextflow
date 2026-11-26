@@ -3,7 +3,7 @@ import shlex
 
 from kubernetes import client
 
-from src import config
+from flame_nextflow import config
 
 SERVICE_ACCOUNT = os.getenv("NF_SERVICE_ACCOUNT", "nextflow-sa")
 NF_IMAGE = os.getenv("NF_IMAGE", "nextflow/nextflow:25.10.8")  # 25.04's S3 plugin misreads SeaweedFS listings

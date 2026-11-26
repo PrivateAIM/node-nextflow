@@ -2,16 +2,16 @@ import uvicorn
 from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from src import config
-from src.resources.database.db_models import NextflowRunDB
-from src.resources.database.entity import Database
-from src.resources.nextflow_run.entity import (RESULTS_DIR,
+from flame_nextflow import config
+from flame_nextflow.resources.database.db_models import NextflowRunDB
+from flame_nextflow.resources.database.entity import Database
+from flame_nextflow.resources.nextflow_run.entity import (RESULTS_DIR,
                                                CreateNextflowRun,
                                                ConcludeNextflowRun,
                                                DeleteNextflowRun,
                                                NextflowRunEntity)
-from src.storage.forward import normalize_key
-from src.storage.internal_minio import InternalMinioClient
+from flame_nextflow.storage.forward import normalize_key
+from flame_nextflow.storage.internal_minio import InternalMinioClient
 
 
 class FlameNextflowAPI:
@@ -27,7 +27,7 @@ class FlameNextflowAPI:
                                 allow_methods=["*"],
                                 allow_headers=["*"])
 
-        # TODO: decide on auth; src.api.oauth.valid_access_token is ready to be added as a dependency
+        # TODO: decide on auth; flame_nextflow.api.oauth.valid_access_token is ready to be added as a dependency
         router = APIRouter()
 
         # called by Analysis
