@@ -1,6 +1,8 @@
 import uvicorn
-from fastapi import APIRouter, FastAPI
+from fastapi import APIRouter, FastAPI, Depends
 from fastapi.middleware.cors import CORSMiddleware
+
+from flame_po.api.oauth import valid_analysis_token
 
 from flame_nextflow import config
 from flame_nextflow.resources.database.db_models import NextflowRunDB
@@ -27,16 +29,22 @@ class FlameNextflowAPI:
                                 allow_methods=["*"],
                                 allow_headers=["*"])
 
-        # TODO: decide on auth; flame_nextflow.api.oauth.valid_access_token is ready to be added as a dependency
         router = APIRouter()
 
         # called by Analysis
-        router.add_api_route("/run", self.run_call, methods=["POST"])
-        router.add_api_route("/delete", self.interrupt_call, methods=["POST"])
-        router.add_api_route("/token_refresh", self.token_refresh, methods=["POST"])
+        router.add_api_route("/run",
+                             self.run_call,
+                             dependencies=[Depends(valid_analysis_token)],
+                             methods=["POST"])
+        router.add_api_route("/delete",
+                             self.delete_call,
+                             dependencies=[Depends(valid_analysis_token)],
+                             methods=["POST"])
 
         # called by NextFlow Launcher
-        router.add_api_route("/conclude", self.conclude_call, methods=["POST"])
+        router.add_api_route("/conclude",
+                             self.conclude_call,
+                             methods=["POST"])
 
         self.app.include_router(router, prefix="/nextflow")
 
@@ -59,11 +67,6 @@ class FlameNextflowAPI:
              return NextflowRunEntity.from_database_with_analysis_id(self.database, body.analysis_id).delete()
         raise HTTPException(status_code=404, detail="Item not found")
 
-    def token_refresh(self, body: DeleteNextflowRun):
-        # delete all
-        if body.analysis_id is not None:
-             return NextflowRunEntity.from_database_with_analysis_id(self.database, body.analysis_id).delete()
-        raise HTTPException(status_code=404, detail="Item not found")
 
     def conclude_call(self, body: ConcludeNextflowRun):
         nf_run = NextflowRunEntity.from_database(body.run_id, self.database)
