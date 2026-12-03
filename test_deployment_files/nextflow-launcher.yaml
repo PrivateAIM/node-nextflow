@@ -80,7 +80,7 @@ spec:
             - name: NF_SERVICE_ACCOUNT
               value: "nextflow-sa"        # the SA used by Job pods (your working SA)
             - name: NF_IMAGE
-              value: "nextflow/nextflow:24.10.0"
+              value: "nextflow/nextflow:25.10.8"
             - name: NF_CONFIGMAP
               value: "nextflow-config"
             - name: NF_CONFIGMAP_KEY
@@ -92,12 +92,12 @@ spec:
             - name: AWS_ACCESS_KEY_ID
               valueFrom:
                 secretKeyRef:
-                    name: minio-credentials
+                    name: s3-credentials
                     key: access-key
             - name: AWS_SECRET_ACCESS_KEY
               valueFrom:
                 secretKeyRef:
-                    name: minio-credentials
+                    name: s3-credentials
                     key: secret-key
 
 ---

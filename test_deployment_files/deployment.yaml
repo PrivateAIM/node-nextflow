@@ -37,7 +37,7 @@ roleRef:
   apiGroup: rbac.authorization.k8s.io
 ---
 # ========================
-# Nextflow config (K8s executor + MinIO S3)
+# Nextflow config (K8s executor + S3 storage)
 # ========================
 apiVersion: v1
 kind: ConfigMap
@@ -60,8 +60,8 @@ data:
       serviceAccount = 'nextflow-sa'
       launchDir = '/tmp/nextflow/launch'
       pod = [
-        [env: 'AWS_ACCESS_KEY_ID',     secret: 'minio-credentials', secretKey: 'AWS_ACCESS_KEY_ID'],
-        [env: 'AWS_SECRET_ACCESS_KEY', secret: 'minio-credentials', secretKey: 'AWS_SECRET_ACCESS_KEY'],
+        [env: 'AWS_ACCESS_KEY_ID',     secret: 's3-credentials', secretKey: 'AWS_ACCESS_KEY_ID'],
+        [env: 'AWS_SECRET_ACCESS_KEY', secret: 's3-credentials', secretKey: 'AWS_SECRET_ACCESS_KEY'],
       ]
     }
 
@@ -69,7 +69,7 @@ data:
       accessKey = System.env.AWS_ACCESS_KEY_ID
       secretKey = System.env.AWS_SECRET_ACCESS_KEY
       client {
-        endpoint          = 'http://flame-node-minio:9000'
+        endpoint          = 'http://flame-node-s3:8333'  // TODO: set to the S3 service
         s3PathStyleAccess = true
         signerOverride    = 'S3SignerType'
       }
@@ -137,35 +137,28 @@ spec:
                 key: DB_DATABASE
           - name: KEYCLOAK_URL
             value: "http://flame-node-keycloak-http:80/keycloak"
-          - name: NF_MINIO_BUCKET
+          - name: NF_S3_BUCKET
             value: "flame"
-          - name: NF_MINIO_PREFIX
+          - name: NF_S3_PREFIX
             value: "Nextflow"
-          - name: NF_MINIO_SECRET
-            value: "minio-credentials"
+          - name: NF_S3_SECRET
+            value: "s3-credentials"
           - name: WEBHOOK_URL
             value: "http://nextflow-service:8000"
-          # Kong's auth plugin matches/strips KONG_MINIO_PATH_PREFIX before
-          # forwarding to MinIO upstream. Sign against BASE_URL only; the
-          # prefix is added unsigned, so MinIO sees a canonical request that
-          # matches the SigV4 signature.
-          - name: KONG_MINIO_BASE_URL
+          # Kong proxy for project-store inputs; Kong signs the upstream S3 request.
+          - name: KONG_BASE_URL
             value: "https://kong.example.org"          # TODO: set to actual Kong host
-          - name: KONG_MINIO_PATH_PREFIX
-            value: "/minio"                            # TODO: empty if Kong does not strip a prefix
-          - name: KONG_PRESIGN_TTL_SECONDS
-            value: "86400"
-          - name: INTERNAL_MINIO_ENDPOINT
-            value: "http://flame-node-minio:9000"
+          - name: INTERNAL_S3_ENDPOINT
+            value: "http://flame-node-s3:8333"       # TODO: set to the S3 service
           - name: AWS_ACCESS_KEY_ID
             valueFrom:
               secretKeyRef:
-                name: minio-credentials
+                name: s3-credentials
                 key: AWS_ACCESS_KEY_ID
           - name: AWS_SECRET_ACCESS_KEY
             valueFrom:
               secretKeyRef:
-                name: minio-credentials
+                name: s3-credentials
                 key: AWS_SECRET_ACCESS_KEY
         ports:
         - containerPort: 8000
