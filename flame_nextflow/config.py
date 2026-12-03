@@ -15,62 +15,35 @@ def get_kong_base_url() -> str:
     return _require("KONG_BASE_URL").rstrip("/")
 
 
-# ---- internal object store (MinIO / SeaweedFS S3) --------------------------------------------------
+# ---- internal S3 object store (e.g. SeaweedFS) -----------------------------------------------------------
 
-def get_internal_minio_endpoint() -> str:
-    return _require("INTERNAL_MINIO_ENDPOINT")
-
-
-def get_internal_minio_bucket() -> str:
-    return os.getenv("NF_MINIO_BUCKET", "flame")
+def get_internal_s3_endpoint() -> str:
+    return _require("INTERNAL_S3_ENDPOINT")
 
 
-def get_internal_minio_prefix() -> str:
-    return os.getenv("NF_MINIO_PREFIX", "Nextflow")
+def get_internal_s3_bucket() -> str:
+    return os.getenv("NF_S3_BUCKET", "flame")
 
 
-def get_internal_minio_access_key() -> str:
+def get_internal_s3_prefix() -> str:
+    return os.getenv("NF_S3_PREFIX", "Nextflow")
+
+
+def get_internal_s3_access_key() -> str:
     return _require("AWS_ACCESS_KEY_ID")
 
 
-def get_internal_minio_secret_key() -> str:
+def get_internal_s3_secret_key() -> str:
     return _require("AWS_SECRET_ACCESS_KEY")
 
 
 def run_prefix(run_id: str) -> str:
     """Key prefix of everything a run stores (work/, inputs/, results/) inside the internal bucket."""
-    return f"{get_internal_minio_prefix()}/{run_id}"
+    return f"{get_internal_s3_prefix()}/{run_id}"
 
 
 def run_location(run_id: str) -> str:
-    return f"s3://{get_internal_minio_bucket()}/{run_prefix(run_id)}"
-
-
-# ---- forwarding of results to another node (docs/result-handling-plan.md, section 3) ----------------
-
-def forward_allowed() -> bool:
-    return os.getenv("NF_ALLOW_FORWARD", "false").lower() == "true"
-
-
-def get_forward_part_size() -> int:
-    return int(os.getenv("NF_FORWARD_PART_SIZE", str(256 * 2 ** 20)))
-
-
-def get_forward_max_object_size() -> int:
-    # node-storage-service rejects objects above 1 GiB today; raise together with it
-    return int(os.getenv("NF_FORWARD_MAX_OBJECT_SIZE", str(2 ** 30)))
-
-
-def get_forward_max_total_size() -> int:
-    return int(os.getenv("NF_FORWARD_MAX_TOTAL_SIZE", str(50 * 2 ** 30)))
-
-
-def get_forward_attempts() -> int:
-    return int(os.getenv("NF_FORWARD_ATTEMPTS", "3"))
-
-
-def get_forward_timeout() -> float:
-    return float(os.getenv("NF_FORWARD_TIMEOUT_S", "600"))
+    return f"s3://{get_internal_s3_bucket()}/{run_prefix(run_id)}"
 
 
 def get_storage_service_url() -> str:

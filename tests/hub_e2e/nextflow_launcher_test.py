@@ -129,7 +129,6 @@ class MyAnalyzer(StarAnalyzer):
             "analysis_id": os.getenv("ANALYSIS_ID", "unknown"),  # nginx overrides via X-Flame-Analysis-Id
             "pipeline_name": PIPELINE["pipeline"],
             "run_args": run_args,
-            "keycloak_token": getattr(self.flame.config, "keycloak_token", None) or "unused",
             "inputs": [{"key": csv_key, "param_name": "input", "samplesheet": True}],
             "kong_apikey": os.getenv("DATA_SOURCE_TOKEN"),
             "kong_datastore": datastore,

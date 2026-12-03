@@ -1,4 +1,5 @@
 import os
+from typing import Optional
 
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import sessionmaker
@@ -18,20 +19,16 @@ class Database:
     def _add_missing_columns(self) -> None:
         """create_all does not alter existing tables; add the result-handling columns to older databases."""
         with self.engine.begin() as conn:
-            for column in ("run_status VARCHAR", "manifest JSON", "forward_spec JSON", "forward_state JSON"):
+            for column in ("run_status VARCHAR", "manifest JSON"):
                 conn.execute(text(f"ALTER TABLE nextflow_runs ADD COLUMN IF NOT EXISTS {column}"))
 
     def create_nf_run(self,
                       run_id: str,
                       analysis_id: str,
-                      keycloak_token: str,
-                      time_created: float,
-                      forward_spec: dict | None = None) -> NextflowRunDB:
+                      time_created: float) -> NextflowRunDB:
         nf_run = NextflowRunDB(run_id=run_id,
                                analysis_id=analysis_id,
-                               keycloak_token=keycloak_token,
-                               time_created=time_created,
-                               forward_spec=forward_spec)
+                               time_created=time_created)
         with self.SessionLocal() as session:
             session.add(nf_run)
             session.commit()
@@ -58,12 +55,19 @@ class Database:
                 .first()
             )
 
-    def get_nf_runs_with_forward_status(self, status: str) -> list[NextflowRunDB]:
-        with self.SessionLocal() as session:
-            rows = session.query(NextflowRunDB).filter(NextflowRunDB.forward_state.isnot(None)).all()
-        return [row for row in rows if row.forward_state.get("status") == status]
-
     def update_nf_run(self, run_id: str, **fields) -> None:
         with self.SessionLocal() as session:
             session.query(NextflowRunDB).filter_by(run_id=run_id).update(fields)
             session.commit()
+
+    def delete_nf_run(self, run_id: str) -> None:
+        with self.SessionLocal() as session:
+            nf_run = (
+                session.query(NextflowRunDB)
+                .filter_by(**{"run_id": run_id})
+                .all()
+            )
+            for run in nf_run:
+                if run:
+                    session.delete(run)
+                    session.commit()

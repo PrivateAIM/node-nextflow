@@ -4,7 +4,7 @@ from botocore.config import Config
 from flame_nextflow import config
 
 
-class InternalMinioClient:
+class InternalS3Client:
     def __init__(self, endpoint: str, access_key: str, secret_key: str) -> None:
         self._s3 = boto3_client(
             "s3",
@@ -15,10 +15,10 @@ class InternalMinioClient:
         )
 
     @classmethod
-    def from_config(cls) -> "InternalMinioClient":
-        return cls(endpoint=config.get_internal_minio_endpoint(),
-                   access_key=config.get_internal_minio_access_key(),
-                   secret_key=config.get_internal_minio_secret_key())
+    def from_config(cls) -> "InternalS3Client":
+        return cls(endpoint=config.get_internal_s3_endpoint(),
+                   access_key=config.get_internal_s3_access_key(),
+                   secret_key=config.get_internal_s3_secret_key())
 
     def put_object(self, bucket: str, key: str, body: bytes) -> str:
         self._s3.put_object(Bucket=bucket, Key=key, Body=body)

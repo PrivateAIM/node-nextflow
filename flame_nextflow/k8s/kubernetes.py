@@ -10,7 +10,7 @@ NF_IMAGE = os.getenv("NF_IMAGE", "nextflow/nextflow:25.10.8")  # 25.04's S3 plug
 CONFIGMAP_NAME = os.getenv("NF_CONFIGMAP", "nextflow-config")
 CONFIGMAP_KEY = os.getenv("NF_CONFIGMAP_KEY", "nextflow.config")
 BACKOFF_LIMIT = int(os.getenv("NF_BACKOFF_LIMIT", "0"))
-MINIO_SECRET_NAME = os.getenv("NF_MINIO_SECRET", "node1-seaweedfs-s3-secret")
+S3_SECRET_NAME = os.getenv("NF_S3_SECRET", "node1-seaweedfs-s3-secret")
 # Optional shared work volume instead of Fusion: an RWX PVC (e.g. SeaweedFS CSI) whose root is the filer
 # directory behind s3://{bucket}/{prefix}, so the same files stay reachable through S3.
 # The Nextflow config must set k8s.storageClaimName / k8s.storageMountPath to the same values.
@@ -25,8 +25,8 @@ JOB_SCRIPT = """
 set -Eeuo pipefail
 
 notify() {{
-  body=$(printf '{{"run_id":"%s","run_status":"%s","storage_location":"%s"}}' \\
-               "$RUN_ID" "$1" "$STORAGE_LOCATION")
+  body=$(printf '{{"run_id":"%s","run_status":"%s"}}' \\
+               "$RUN_ID" "$1")
   for delay in 1 2 4 8 16; do
     if curl -fsS -X POST "$WEBHOOK_URL" -H "Content-Type: application/json" --data "$body"; then
       echo "Conclude webhook delivered: $1"
@@ -55,7 +55,7 @@ fi
 
 def _secret_env(name: str, key: str) -> client.V1EnvVar:
     return client.V1EnvVar(name=name, value_from=client.V1EnvVarSource(
-        secret_key_ref=client.V1SecretKeySelector(name=MINIO_SECRET_NAME, key=key)))
+        secret_key_ref=client.V1SecretKeySelector(name=S3_SECRET_NAME, key=key)))
 
 
 def create_nextflow_run(run_id: str, pipeline_name: str, run_args: list[str], namespace: str) -> None:

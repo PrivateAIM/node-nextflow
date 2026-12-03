@@ -23,7 +23,7 @@ def find_service_names(label_selector: str, namespace: str) -> list[str]:
 def delete_job(name: str, namespace: str) -> None:
     """Delete the Job and its pods; a Job that is already gone is fine."""
     try:
-        client.BatchV1Api().delete_namespaced_job(name=name, namespace=namespace, propagation_policy="Foreground")
+        client.BatchV1Api().delete_namespaced_job(name=name, namespace=namespace, propagation_policy="Background")
     except client.ApiException as e:
         if e.status != 404:
             raise
