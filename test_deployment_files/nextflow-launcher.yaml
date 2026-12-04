@@ -89,6 +89,14 @@ spec:
               value: "/conf"
             - name: NF_BACKOFF_LIMIT
               value: "0"
+            - name: NF_CPU_REQUEST
+              value: "500m"
+            - name: NF_MEMORY_REQUEST
+              value: "4Gi"
+            - name: NF_CPU_LIMIT
+              value: "1"
+            - name: NF_MEMORY_LIMIT
+              value: "8Gi"
             - name: AWS_ACCESS_KEY_ID
               valueFrom:
                 secretKeyRef:
