@@ -14,5 +14,5 @@ class NextflowRunDB(Base):
     run_id = Column(String, unique=True, index=True)
     time_created = Column(Float, nullable=True)
     # result handling (docs/result-handling-plan.md)
-    run_status = Column(String, nullable=True)
-    manifest = Column(JSON, nullable=True)
+    # run_status = Column(String, nullable=True)
+    # manifest = Column(JSON, nullable=True)

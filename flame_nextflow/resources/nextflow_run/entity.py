@@ -1,4 +1,3 @@
-import threading
 import time
 from typing import Optional
 
@@ -129,7 +128,6 @@ class NextflowRunEntity:
             "started_at": self.time_created,
             "finished_at": time.time()
         }
-        database.update_nf_run(self.run_id, run_status=run_status, manifest=manifest)
 
         # Inform analysis
         try:

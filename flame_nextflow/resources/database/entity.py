@@ -16,12 +16,6 @@ class Database:
         Base.metadata.create_all(bind=self.engine)
         self._add_missing_columns()
 
-    def _add_missing_columns(self) -> None:
-        """create_all does not alter existing tables; add the result-handling columns to older databases."""
-        with self.engine.begin() as conn:
-            for column in ("run_status VARCHAR", "manifest JSON"):
-                conn.execute(text(f"ALTER TABLE nextflow_runs ADD COLUMN IF NOT EXISTS {column}"))
-
     def create_nf_run(self,
                       run_id: str,
                       analysis_id: str,
@@ -71,3 +65,9 @@ class Database:
                 if run:
                     session.delete(run)
                     session.commit()
+
+    def _add_missing_columns(self) -> None:
+        """create_all does not alter existing tables; add the result-handling columns to older databases."""
+        with self.engine.begin() as conn:
+            for column in ("run_status VARCHAR", "manifest JSON"): # TODO: Add other columns
+                conn.execute(text(f"ALTER TABLE nextflow_runs ADD COLUMN IF NOT EXISTS {column}"))
