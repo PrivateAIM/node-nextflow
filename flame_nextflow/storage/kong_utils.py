@@ -29,14 +29,17 @@ class KongUtils:
         schemas check (e.g. `^\\S+\\.f(ast)?q\\.gz$`); Nextflow names the staged file after the path only.
         """
         filename = key.rstrip("/").rsplit("/", 1)[-1]
-        return (f"{KongUtils.object_url(datastore, key)}"
-                f"?apikey={quote(apikey, safe='')}&file={quote(filename, safe='')}")
+        return f"{KongUtils.object_url(datastore, key)}?apikey={quote(apikey, safe='')}&file={quote(filename, safe='')}"
 
     @staticmethod
     def fetch(datastore: str, key: str, apikey: str) -> bytes:
         """Read a (small) object from the launcher itself; the apikey goes in a header."""
-        response = httpx.get(KongUtils.object_url(datastore, key), headers={"apikey": apikey},
-                             follow_redirects=True, timeout=60.0)
+        response = httpx.get(
+            KongUtils.object_url(datastore, key),
+            headers={"apikey": apikey},
+            follow_redirects=True,
+            timeout=60.0
+        )
         response.raise_for_status()
         return response.content
 

@@ -1,5 +1,6 @@
 from kubernetes import client, config
 
+
 NAMESPACE_FILE = "/var/run/secrets/kubernetes.io/serviceaccount/namespace"
 
 

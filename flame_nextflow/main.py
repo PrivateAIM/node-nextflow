@@ -9,8 +9,7 @@ def main() -> None:
     load_dotenv(find_dotenv())
     load_cluster_config()
 
-    database = Database()
-    FlameNextflowAPI(database)
+    FlameNextflowAPI(Database())
 
 
 if __name__ == "__main__":

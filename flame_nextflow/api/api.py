@@ -13,7 +13,7 @@ from flame_nextflow.resources.nextflow_run.entity import (CreateNextflowRun,
 class FlameNextflowAPI:
     def __init__(self, database: Database) -> None:
         self.database = database
-        self.app = FastAPI(title="FLAME Nextflow Job Launcher",
+        self.app = FastAPI(title="FLAME Nextflow Plugin",
                            docs_url="/api/docs",
                            redoc_url="/api/redoc",
                            openapi_url="/api/v1/openapi.json")
@@ -34,11 +34,13 @@ class FlameNextflowAPI:
                              self.delete_call,
                              dependencies=[Depends(valid_analysis_token)],
                              methods=["POST"])
+        # TODO: Get Status endpoint (Grab Logs off nf run)
 
         # called by NextFlow Launcher
         router.add_api_route("/conclude",
                              self.conclude_call,
                              methods=["POST"])
+        # TODO: Status update endpoint
 
         self.app.include_router(router, prefix="/nextflow")
         uvicorn.run(self.app, host="0.0.0.0", port=8000)
